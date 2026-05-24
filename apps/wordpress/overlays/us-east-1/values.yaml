@@ -1,0 +1,56 @@
+global:
+  storageClass: efs-sc
+
+fullnameOverride: wordpress
+
+mariadb:
+  enabled: false
+
+externalDatabase:
+  host: changeme.us-east-1.rds.amazonaws.com
+  port: 3306
+  user: admin
+  database: appdb
+  existingSecret: wordpress-db
+  existingSecretPasswordKey: password
+
+wordpressUsername: admin
+# Set after first login or via SM; chart creates wp user secret if unset
+existingSecret: ""
+
+persistence:
+  enabled: true
+  storageClass: efs-sc
+  accessModes:
+    - ReadWriteMany
+  size: 20Gi
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+# Optional: after Karpenter NodePool "wordpress" is healthy:
+# nodeSelector:
+#   role: wordpress
+
+extraVolumes:
+  - name: secrets-store
+    csi:
+      driver: secrets-store.csi.k8s.io
+      readOnly: true
+      volumeAttributes:
+        secretProviderClass: wordpress-db
+extraVolumeMounts:
+  - name: secrets-store
+    mountPath: /mnt/secrets-store
+    readOnly: true

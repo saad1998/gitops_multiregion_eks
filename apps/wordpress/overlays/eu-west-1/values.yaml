@@ -1,0 +1,52 @@
+global:
+  storageClass: efs-sc
+
+fullnameOverride: wordpress
+
+mariadb:
+  enabled: false
+
+# eu-west-1: use Aurora reader endpoint for read-heavy secondary traffic
+externalDatabase:
+  host: changeme.eu-west-1.rds.amazonaws.com
+  port: 3306
+  user: admin
+  database: appdb
+  existingSecret: wordpress-db
+  existingSecretPasswordKey: password
+
+wordpressUsername: admin
+existingSecret: ""
+
+persistence:
+  enabled: true
+  storageClass: efs-sc
+  accessModes:
+    - ReadWriteMany
+  size: 20Gi
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+extraVolumes:
+  - name: secrets-store
+    csi:
+      driver: secrets-store.csi.k8s.io
+      readOnly: true
+      volumeAttributes:
+        secretProviderClass: wordpress-db
+extraVolumeMounts:
+  - name: secrets-store
+    mountPath: /mnt/secrets-store
+    readOnly: true

@@ -1,0 +1,43 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: karpenter
+  namespace: karpenter
+spec:
+  interval: 30m
+  dependsOn:
+    - name: cert-manager
+      namespace: cert-manager
+  chart:
+    spec:
+      chart: karpenter
+      version: "1.1.1"
+      sourceRef:
+        kind: HelmRepository
+        name: karpenter
+        namespace: flux-system
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    # settings.clusterName: patched per cluster
+    settings:
+      clusterName: placeholder-overridden-by-cluster-settings
+    serviceAccount:
+      create: true
+      name: karpenter
+      # IRSA: patched per cluster — clusters/*/patches/karpenter-irsa.yaml
+      annotations: {}
+    controller:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 1
+          memory: 1Gi

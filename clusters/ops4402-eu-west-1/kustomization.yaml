@@ -1,0 +1,135 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # flux bootstrap adds: - flux-system
+  - cluster-settings.yaml
+  - ../../infrastructure
+  - ../../apps/wordpress/overlays/eu-west-1
+
+patches:
+  - path: patches/ec2nodeclass.yaml
+
+replacements:
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.irsaCertManager
+    targets:
+      - select:
+          kind: HelmRelease
+          name: cert-manager
+          namespace: cert-manager
+        fieldPaths:
+          - spec.values.serviceAccount.annotations.eks\.amazonaws\.com/role-arn
+        options:
+          create: true
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.irsaKarpenter
+    targets:
+      - select:
+          kind: HelmRelease
+          name: karpenter
+          namespace: karpenter
+        fieldPaths:
+          - spec.values.serviceAccount.annotations.eks\.amazonaws\.com/role-arn
+        options:
+          create: true
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.clusterName
+    targets:
+      - select:
+          kind: HelmRelease
+          name: karpenter
+          namespace: karpenter
+        fieldPaths:
+          - spec.values.settings.clusterName
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.irsaSecretsStoreCsi
+    targets:
+      - select:
+          kind: HelmRelease
+          name: secrets-store-csi-driver
+          namespace: kube-system
+        fieldPaths:
+          - spec.values.serviceAccount.annotations.eks\.amazonaws\.com/role-arn
+        options:
+          create: true
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.nodeRoleName
+    targets:
+      - select:
+          kind: EC2NodeClass
+          name: default
+        fieldPaths:
+          - spec.role
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.efsFileSystemId
+    targets:
+      - select:
+          kind: StorageClass
+          name: efs-sc
+        fieldPaths:
+          - parameters.fileSystemId
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.awsRegion
+    targets:
+      - select:
+          kind: SecretProviderClass
+          name: wordpress-db
+          namespace: wordpress
+        fieldPaths:
+          - spec.parameters.region
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.wordpressHost
+    targets:
+      - select:
+          kind: Ingress
+          name: wordpress
+          namespace: wordpress
+        fieldPaths:
+          - spec.rules.0.host
+          - spec.tls.0.hosts.0
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.acmeEmail
+    targets:
+      - select:
+          kind: ClusterIssuer
+          name: letsencrypt-prod
+        fieldPaths:
+          - spec.acme.email
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.route53HostedZoneId
+    targets:
+      - select:
+          kind: ClusterIssuer
+          name: letsencrypt-prod
+        fieldPaths:
+          - spec.acme.solvers.0.dns01.route53.hostedZoneID
+  - source:
+      kind: ConfigMap
+      name: cluster-settings
+      fieldPath: data.awsRegion
+    targets:
+      - select:
+          kind: ClusterIssuer
+          name: letsencrypt-prod
+        fieldPaths:
+          - spec.acme.solvers.0.dns01.route53.region

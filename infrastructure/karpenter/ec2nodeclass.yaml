@@ -1,0 +1,19 @@
+# Role and subnet/SG selectors are completed per cluster (patches + cluster-settings).
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  amiFamily: AL2023
+  amiSelectorTerms:
+    - alias: al2023@latest
+  role: placeholder
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: placeholder
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: placeholder
+  tags:
+    Project: OPS-4402
+    ManagedBy: gitops

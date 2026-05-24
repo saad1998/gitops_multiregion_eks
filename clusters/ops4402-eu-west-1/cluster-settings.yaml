@@ -1,0 +1,18 @@
+# Fill from terraform_aws_multiregion_eks outputs (environments/eu-west-1).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-settings
+data:
+  clusterName: ops4402-eu-west-1
+  awsRegion: eu-west-1
+  efsFileSystemId: fs-CHANGEME
+  auroraHost: ops4402-aurora-secondary.CHANGEME.eu-west-1.rds.amazonaws.com
+  auroraReaderHost: ops4402-aurora-secondary.CHANGEME.eu-west-1.rds.amazonaws.com
+  nodeRoleName: CHANGEME-node-role
+  irsaSecretsStoreCsi: arn:aws:iam::ACCOUNT_ID:role/ops4402-secrets-csi-CHANGEME
+  irsaCertManager: arn:aws:iam::ACCOUNT_ID:role/ops4402-cert-manager-CHANGEME
+  irsaKarpenter: arn:aws:iam::ACCOUNT_ID:role/ops4402-karpenter-CHANGEME
+  wordpressHost: app.example.com
+  acmeEmail: admin@example.com
+  route53HostedZoneId: ZCHANGEME
